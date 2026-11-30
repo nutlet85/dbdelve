@@ -215,6 +215,10 @@ in the graph.
   patch each crate carries and when it can be dropped. Every change there is
   marked `dbdelve patch` and re-applied by hand on a bump, so anything that can
   live in DBDelve's own code goes there instead.
+- **`turso_core` is vendored too, for one line:** its stable build has been a
+  type error since Rust 1.100, which is what the workflows and a current
+  machine run. `docs/agents/stack.md` says what it changes, and when the
+  directory can go.
 - **Feature flags are load-bearing.** Without `gpui_platform`'s `font-kit` the
   macOS backend renders no text at all, silently; without `x11` or `wayland`
   the Linux backend panics on the first frame. `default-features = false` is

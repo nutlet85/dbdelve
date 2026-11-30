@@ -517,6 +517,17 @@ gpui-pre-windows = { path = "vendor/gpui-pre-windows" }
 # at rest rather than only under the pointer. Every change is marked
 # `dbdelve patch`; re-apply them on a gpui-component bump.
 gpui-component = { path = "vendor/gpui-component" }
+# turso_core is vendored for one line. Rust 1.100 stabilised `allocator_api`,
+# so `Vec::new_in` is an inherent function now and shadows the
+# `TursoVecInExt::new_in` the crate writes for stable compilers; its one
+# unqualified call, in `index_method/fts/directory.rs`, is a type error on
+# every stable compiler since, 0.8.4 included. The vendored copy names the
+# trait, and its build script stops reading git, which in this repository would
+# report DBDelve's commits and re-run it after each; both marked `dbdelve
+# patch`. Drop this entry and the directory once turso_core moves to a release
+# that builds on current stable (0.9.0-pre.6 does); a bump below that
+# re-vendors with the same two changes.
+turso_core = { path = "vendor/turso_core" }
 
 # GPUI does layout, text shaping and scene building on the CPU every frame, so
 # an unoptimized gpui drops frames the moment a grid scrolls. Dependencies are

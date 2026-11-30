@@ -24,13 +24,17 @@ accept. A bump changes what DBDelve sends to the server. Treat them like the dri
 backend swaps in a no-op text system and renders no text at all, silently.
 Without `x11` or `wayland` the Linux backend panics on the first frame.
 
-**The workflows pin `RUSTUP_TOOLCHAIN`, and that is not cosmetic.** `turso_core`
-0.8.2 does not compile on Rust 1.100 — a type mismatch inside its own fts
-module — and the runners' `stable` moved to it, so a job with a cold cache
-failed while one with a warm cache passed. `ci.yml`, `release.yml` and
-`update-e2e-windows.yml` pin 1.98, which the whole graph builds on. Drop the
-pin (all three at once) when `turso_core` is bumped past the break; a local
-`cargo test` on a newer toolchain will show the same error first.
+**`turso_core` is vendored for one line, so the workflows build on the
+runners' `stable`.** Rust 1.100 stabilised `allocator_api`, which makes
+`Vec::new_in` an inherent function; it shadows the `TursoVecInExt::new_in`
+turso_core writes for stable compilers, and the crate's one unqualified call
+(`index_method/fts/directory.rs`) stops type-checking, on 0.8.4 as on 0.8.2.
+`vendor/turso_core` names the trait at that call, and its build script stops
+reading git, which inside this repository would report DBDelve's commits and
+rebuild the engine after each; both marked `dbdelve patch`. Drop the directory
+and its `[patch.crates-io]` entry once turso_core moves to a release that builds
+on current stable (0.9.0-pre.6 does); a bump before then re-vendors with the
+same two changes.
 
 **`default-features = false` is load-bearing on each crate that has it.**
 

@@ -61,12 +61,6 @@ env:
   # fail on any difference instead.
   INSTA_UPDATE: "no"
   INSTA_FORCE_PASS: "0"
-  # `turso_core` 0.8.2 does not compile on 1.100 (a type mismatch inside its
-  # own fts module), and the runners' `stable` moved to it: every job that
-  # built the crate from cold failed while the ones with a warm cache passed.
-  # Pinned to the toolchain the graph is known to build on; drop it when
-  # turso_core is bumped past the break. docs/agents/stack.md says the same.
-  RUSTUP_TOOLCHAIN: "1.98"
 
 # Not on main: a run there cancelled by the next merge never reaches
 # rust-cache's save, and the slowest job is the one that loses it.
@@ -104,13 +98,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # The pin in `env` makes rustup auto-install a minimal toolchain, which
-      # brings neither rustfmt nor clippy: the two components the steps below
-      # call. Every job that formats or lints takes this step.
-      - &toolchain
-        name: toolchain components
-        shell: bash
-        run: rustup component add --toolchain "$RUSTUP_TOOLCHAIN" rustfmt clippy
       # First, so the databases boot while everything else runs.
       - name: start databases
         run: docker compose up -d
@@ -304,7 +291,6 @@ jobs:
     runs-on: macos-latest
     steps:
       - *checkout
-      - *toolchain
       - *rust-cache
       - *duckdb-sources
       - *dependencies-unoptimized
@@ -318,7 +304,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - *checkout
-      - *toolchain
       - *rust-cache
       - *duckdb-sources
       - *dependencies-unoptimized

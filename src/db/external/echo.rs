@@ -19,8 +19,20 @@ pub(crate) fn plugin() -> &'static Plugin {
 /// lock serializes nextest's parallel processes.
 pub(crate) fn built(package: &str, binary: &str, id: &str, name: &str) -> &'static Plugin {
     let test = std::env::current_exe().expect("the test binary has a path");
-    // target/<profile>/deps/<test binary>
-    let profile_dir = test.parent().and_then(Path::parent).expect("under target/");
+    // The profile directory is the ancestor with `deps` or `build` under it:
+    // target/<profile>/deps/<test binary> before cargo 1.100's build-directory
+    // layout, target/<profile>/build/<package>/<unit>/out/<test binary> since.
+    let profile_dir = test
+        .ancestors()
+        .zip(test.ancestors().skip(1))
+        .find_map(|(below, dir)| {
+            matches!(
+                below.file_name().and_then(|name| name.to_str()),
+                Some("deps" | "build")
+            )
+            .then_some(dir)
+        })
+        .expect("under target/");
     let target_dir = profile_dir.parent().expect("under target/");
     let profile = match profile_dir.file_name().and_then(|name| name.to_str()) {
         Some("debug") => "dev",
